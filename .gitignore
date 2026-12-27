@@ -1,0 +1,9 @@
+dist/
+vendor/
+testProfile/
+*.zip
+probe.txt
+Probe.cs.txt
+qa/
+*.pdb
+release-011/

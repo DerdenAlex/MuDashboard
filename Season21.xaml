@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <SolidColorBrush x:Key="Base" Color="#0B101B"/>
+ <SolidColorBrush x:Key="Card" Color="#121B2A"/>
+ <SolidColorBrush x:Key="Edge" Color="#29384C"/>
+ <SolidColorBrush x:Key="Text" Color="#EAF1FA"/>
+ <SolidColorBrush x:Key="Soft" Color="#9DAFC8"/>
+ <SolidColorBrush x:Key="Gold" Color="#F3C583"/>
+ <SolidColorBrush x:Key="Ice" Color="#68E3FA"/>
+ <SolidColorBrush x:Key="Hot" Color="#FF8379"/>
+ <SolidColorBrush x:Key="Live" Color="#64E4B6"/>
+ <SolidColorBrush x:Key="Soon" Color="#FFE349"/>
+ <SolidColorBrush x:Key="Near" Color="#FF953E"/>
+ <SolidColorBrush x:Key="Urgent" Color="#FF575E"/>
+ <SolidColorBrush x:Key="Running" Color="#61F398"/>
+ <SolidColorBrush x:Key="ActiveCard" Color="#0E3029"/>
+ <LinearGradientBrush x:Key="Hero" StartPoint="0,0" EndPoint="1,1">
+  <GradientStop Color="#122437" Offset="0"/><GradientStop Color="#143A53" Offset="0.68"/><GradientStop Color="#182639" Offset="1"/>
+ </LinearGradientBrush>
+ <Style TargetType="ScrollBar">
+  <Setter Property="Width" Value="8"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+   <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+    <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb">
+     <Border Background="#475E75" CornerRadius="2" Margin="4,1,0,1"/>
+    </ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+   </Track>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style TargetType="Button">
+  <Setter Property="Foreground" Value="{StaticResource Text}"/>
+  <Setter Property="Background" Value="Transparent"/>
+  <Setter Property="Padding" Value="7,5"/>
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+    <Grid><Border Name="hover" Margin="-3" CornerRadius="4"/><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/></Grid>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Background" Value="#224ED8FA"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="#4459DFFF"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+</ResourceDictionary>
