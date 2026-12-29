@@ -161,7 +161,7 @@ partial class PanelWindow {
    d.ShowDialog();
  }
  async Task Check(TextBlock output){
-   output.Text=T("Проверяем…","Checking…");
+   if(output!=null)output.Text=T("Проверяем…","Checking…");
    try{
     ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
     string slug=Project;
@@ -170,15 +170,25 @@ partial class PanelWindow {
      c.Headers["Accept"]="application/vnd.github+json";
      var result=json.Deserialize<Dictionary<string,object>>(await c.DownloadStringTaskAsync("https://api.github.com/repos/"+slug+"/releases/latest"));
      var version=Version.Parse(result["tag_name"].ToString().TrimStart('v'));
-     if(version>typeof(PanelWindow).Assembly.GetName().Version){
-       output.Text=T("Доступна версия ","Available version ")+version;
-       OpenPage("https://github.com/"+slug+"/releases/latest");
+     var current=typeof(PanelWindow).Assembly.GetName().Version;
+     bool available=version.CompareTo(new Version(current.ToString(3)))>0;
+     if(available){
+       var message=T("Доступна версия ","Available version ")+version;
+       if(output!=null){
+         output.Text=message;
+         OpenPage("https://github.com/"+slug+"/releases/latest");
+       }else if(tray!=null){
+         updateNotice=true;
+         tray.ShowBalloonTip(8000,Title,message+T(". Нажмите, чтобы открыть релиз.",". Click to open the release."),Forms.ToolTipIcon.Info);
+       }
      }
-     else output.Text=T("Установлена последняя версия","Up to date");
+     else if(output!=null)output.Text=T("Установлена последняя версия","Up to date");
     }
    }catch(Exception e){
-     output.Text=T("Ошибка проверки обновлений","Update check failed");
-     output.ToolTip=e.Message;
+     if(output!=null){
+       output.Text=T("Ошибка проверки обновлений","Update check failed");
+       output.ToolTip=e.Message;
+     }
    }
  }
  SoundPlayer player;

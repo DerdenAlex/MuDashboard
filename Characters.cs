@@ -47,10 +47,7 @@ partial class PanelWindow {
      int milestone=Milestone(item.Level),last=notified.ContainsKey(name)?notified[name]:0;
      if(milestone>last){
        notified[name]=milestone;
-       if(!test&&!cfg.Silent){
-         Play("");
-         if(tray!=null)tray.ShowBalloonTip(5000,name,T("Уровень ","Level ")+milestone,Forms.ToolTipIcon.Info);
-       }
+       if(!test&&!cfg.Silent)ShowLevelNotice(name,milestone);
      }
      lastWindows[name]=item;
    }
@@ -60,6 +57,11 @@ partial class PanelWindow {
  void CharacterTick(long now){
    if(cfg.TrackWindows&&now>=nextWindowScan)ScanWindows(false);
  }
+ void ShowLevelNotice(string name,int level){
+   Play("");
+   updateNotice=false;
+   if(tray!=null)tray.ShowBalloonTip(5000,name,T("Уровень ","Level ")+level,Forms.ToolTipIcon.Info);
+ }
  void CharacterRows(){
    rows.Children.Clear();
    rows.Children.Add(Primary(T("Найти окно","Find window"),()=>{
@@ -67,6 +69,8 @@ partial class PanelWindow {
    }));
    var note=Label(T("Проверка заголовков каждые 30 секунд","Window titles checked every 30 seconds"),12,"Soft");
    note.TextWrapping=TextWrapping.Wrap;rows.Children.Add(note);
+   rows.Children.Add(Primary(T("Тест оповещения уровня","Test level alert"),
+     ()=>ShowLevelNotice(T("Тестовый персонаж","Test character"),400)));
    if(!cfg.TrackWindows)return;
    foreach(var item in gameWindows){
      var p=new StackPanel();

@@ -12,10 +12,11 @@ using System.IO;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 using System.Reflection;
-[assembly:AssemblyVersion("0.1.12.0")]
+[assembly:AssemblyVersion("0.1.13.0")]
 partial class PanelWindow:Window {
  readonly bool test;
  Forms.NotifyIcon tray;
+ bool updateNotice;
  TextBlock clock,status,headline,remaining,count,phase;
  Border card;
  StackPanel rows;
@@ -235,13 +236,18 @@ partial class PanelWindow:Window {
     if(test){await TestRun();return;}
     tray=new Forms.NotifyIcon{Icon=System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location),Text=Title,Visible=true};
     tray.MouseClick+=(s,e)=>{if(e.Button==Forms.MouseButtons.Left)Restore();};
+    tray.BalloonTipClicked+=(s,e)=>{
+      if(updateNotice)OpenPage("https://github.com/"+Project+"/releases/latest");
+    };
+    tray.BalloonTipClosed+=(s,e)=>updateNotice=false;
     var menu=new Forms.ContextMenuStrip();
     menu.Items.Add("Derden's dashboard",null,(s,e)=>Restore());menu.Items.Add("Выход / Exit",null,(s,e)=>Close());tray.ContextMenuStrip=menu;
     timer.Start();Tick(null,null);
+    await Check(null);
    };
    StateChanged+=delegate{if(WindowState==WindowState.Minimized)Hide();};
    Closing+=delegate{
-    timer.Stop();if(tray!=null)tray.Dispose();
+    timer.Stop();if(tray!=null){tray.Dispose();tray=null;}
     if(WindowState==WindowState.Normal){cfg.X=Left;cfg.Y=Top;cfg.W=Width;if(!cfg.Compact)cfg.H=Height;}
     Save();
    };

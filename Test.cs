@@ -23,7 +23,7 @@ partial class PanelWindow {
    if(sample==null||sample.Name!="Test"||sample.Level!=395||sample.Master!=12||sample.Resets!=3||ParseTitle("Other window")!=null)throw new Exception("window title");
    if(Milestone(389)!=0||Milestone(390)!=390||Milestone(395)!=395||Milestone(400)!=400)throw new Exception("milestone");
    filter=1;Layout();
-   if(rows.Children.Count!=2)throw new Exception("find window");
+   if(rows.Children.Count!=3)throw new Exception("character controls");
    var windows=FindWindows();
    if(windows.Any(w=>w.Level<1||w.Name.Length==0))throw new Exception("windows");
    filter=0;Layout();
