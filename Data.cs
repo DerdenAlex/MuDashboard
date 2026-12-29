@@ -5,6 +5,20 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 public class Entry {
+ public static string LevelHint(string name){
+   string prefix;
+   switch(name){
+     case "Blood Castle":prefix="BC";break;
+     case "Devil Square":prefix="DS";break;
+     case "Chaos Castle":prefix="CC";break;
+     case "Illusion Temple":prefix="IT";break;
+     default:return null;
+   }
+   string[] ranges={"10–200","201–400","401–600","601–800","801–1000","1001–1200","1201+"};
+   int first=prefix=="IT"?2:0;
+   return string.Join("\n",Enumerable.Range(first,7-first).Select(i=>
+     prefix+(i-first+1)+"   "+ranges[i]));
+ }
  public const string Bag="Pouch of Blessing", Ghost="Fire Flame Ghost", Rabbit="Moon Rabbit";
  public bool IsServer(){return Mode=="web"||Mode=="egg";}
  public static Dictionary<string,int[][]> Calendar=new Dictionary<string,int[][]>();
@@ -34,6 +48,7 @@ public class Entry {
      case "Chaos Castle":return 15;
      case "Illusion Temple":return 16;
      case "White Wizard":return 30;
+     case "Power Chicken":return 15;
      case "Greedy Miner":case "Medusa":case "Golden Goblin":return 60;
      case "Crywolf":return 32;
      default:return 0;
@@ -89,6 +104,8 @@ public class Entry {
  }
 }
 public class Settings {
+ public bool TrackWindows;
+ public string RankingFile="";
  public Dictionary<string,int> ManualLevels=new Dictionary<string,int>();
  public List<string> Characters=new List<string>(new string[7]);
  public string CharacterFeed="";

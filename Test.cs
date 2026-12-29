@@ -19,11 +19,13 @@ partial class PanelWindow {
  async Task TestRun(){
   try{
    cfg=new Settings();ApplySize();Layout();
-   foreach(var pair in new[]{new{L=349,I=3600},new{L=350,I=1800},new{L=389,I=1800},new{L=390,I=300},new{L=394,I=300},new{L=395,I=60},new{L=400,I=60}})
-     if(CheckInterval(pair.L)!=pair.I)throw new Exception("interval");
+   var sample=ParseTitle("MU - Работает на IGCN - Name: [Test] Level: [395] Master Level: [12] Resets: [3]");
+   if(sample==null||sample.Name!="Test"||sample.Level!=395||sample.Master!=12||sample.Resets!=3||ParseTitle("Other window")!=null)throw new Exception("window title");
    if(Milestone(389)!=0||Milestone(390)!=390||Milestone(395)!=395||Milestone(400)!=400)throw new Exception("milestone");
    filter=1;Layout();
-   if(cfg.Characters.Count!=7||rows.Children.Count!=9)throw new Exception("character fields");
+   if(rows.Children.Count!=2)throw new Exception("find window");
+   var windows=FindWindows();
+   if(windows.Any(w=>w.Level<1||w.Name.Length==0))throw new Exception("windows");
    filter=0;Layout();
    var links=AuthorLinks();
    links.Measure(new Size(280,140));links.Arrange(new Rect(0,0,280,140));links.UpdateLayout();
@@ -35,7 +37,22 @@ partial class PanelWindow {
      if(testUrl!=(i==0?Thanks:Feedback))throw new Exception("URL");
    }
    CalendarSetup();CalendarSetup();
-   if(cfg.Items.Count!=17)throw new Exception("calendar");
+   foreach(var pair in new[]{new[]{"Blood Castle","BC"},new[]{"Devil Square","DS"},new[]{"Chaos Castle","CC"},new[]{"Illusion Temple","IT"}}){
+     var lines=Entry.LevelHint(pair[0]).Split('\n');
+     int count=pair[1]=="IT"?5:7;
+     if(lines.Length!=count||!lines[0].StartsWith(pair[1]+"1   ")||!lines[count-1].EndsWith("1201+"))
+       throw new Exception("level hint "+pair[0]);
+   }
+   if(!Entry.LevelHint("Illusion Temple").StartsWith("IT1   401–600")||Entry.LevelHint("Power Chicken")!=null)
+     throw new Exception("level hint ranges");
+   if(cfg.Items.Count!=18)throw new Exception("calendar");
+   var chicken=cfg.Items.Single(x=>x.Name=="Power Chicken");
+   long day=3*86400-10800;
+   foreach(int hour in new[]{11,14,18,19,21}){
+     long start=day+hour*3600;
+     if(chicken.Next(start,10800)!=start||chicken.ActiveEnd(start+899,10800)!=start+900||chicken.ActiveEnd(start+900,10800)!=0)
+       throw new Exception("Power Chicken");
+   }
    long at=3*86400;
    var colors=new[]{600,599,300,299,60,59};
    if(string.Join(",",colors.Select(x=>CountdownColor(x)))!="Text,Soon,Soon,Near,Near,Urgent")throw new Exception("thresholds");

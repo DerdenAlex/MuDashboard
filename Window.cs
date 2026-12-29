@@ -12,7 +12,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 using System.Reflection;
-[assembly:AssemblyVersion("0.1.8.0")]
+[assembly:AssemblyVersion("0.1.12.0")]
 partial class PanelWindow:Window {
  readonly bool test;
  Forms.NotifyIcon tray;
@@ -153,7 +153,8 @@ partial class PanelWindow:Window {
     var name=Label(item.Name,14,item.IsServer()?"Text":"Gold",true);name.Margin=new Thickness(0,0,5,0);
     var hint=Label("",10,"Running",true);
     labels.Children.Add(name);labels.Children.Add(hint);Put(line,labels);
-    var edit=Btn(line,()=>Edit(item),item.Name+" · "+(item.Mode=="egg"?"\n"+HuntInfo(item):T("Настроить","Edit")));edit.HorizontalContentAlignment=HorizontalAlignment.Stretch;Put(row,edit);
+    string levels=item.IsServer()?Entry.LevelHint(item.Name):null;
+    var edit=Btn(line,()=>Edit(item),levels??(item.Name+" · "+(item.Mode=="egg"?"\n"+HuntInfo(item):T("Настроить","Edit"))));edit.HorizontalContentAlignment=HorizontalAlignment.Stretch;Put(row,edit);
     var box=Box(row,"Card",0);box.Margin=new Thickness(0,0,0,4);rows.Children.Add(box);
     timers[item]=new RowView{Time=t,Name=name,Hint=hint,Box=box};
    }
@@ -247,6 +248,7 @@ partial class PanelWindow:Window {
  }
  [STAThread] static void Main(string[] args){
   try{
+   System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
    bool first;
    using(var gate=new System.Threading.Mutex(true,args.Contains("--test")?"Derden.MuDashboard.QA":"Derden.MuDashboard",out first)){
    if(!first){MessageBox.Show("Уже запущено. Проверьте трей. / Already running. Check the tray.","Derden's dashboard");return;}
