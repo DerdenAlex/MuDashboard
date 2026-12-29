@@ -12,7 +12,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 using System.Reflection;
-[assembly:AssemblyVersion("0.1.13.0")]
+[assembly:AssemblyVersion("0.1.16.0")]
 partial class PanelWindow:Window {
  readonly bool test;
  Forms.NotifyIcon tray;
@@ -28,7 +28,10 @@ partial class PanelWindow:Window {
  Dictionary<Entry,RowView> timers=new Dictionary<Entry,RowView>();
  List<Entry> order=new List<Entry>();
  string T(string ru,string en){return cfg.English?en:ru;}
- Brush B(string key){return (Brush)FindResource(key);}
+ Brush B(string key){
+   if(cfg.Winter&&(key=="Base"||key=="Card"||key=="Edge"||key=="Hero"||key=="ActiveCard"))key="Winter"+key;
+   return (Brush)FindResource(key);
+ }
  TextBlock Label(string s,double size=14,string color="Text",bool bold=false){
    return new TextBlock{Text=s,FontSize=size,Foreground=B(color),VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal};
  }
@@ -53,7 +56,7 @@ partial class PanelWindow:Window {
  void Layout(){
    Background=B("Base");Foreground=B("Text");
    var body=new DockPanel{Margin=new Thickness(12,5,12,12)};
-   var frame=Box(body,"Base",0);frame.BorderBrush=B("Edge");Content=frame;
+   var frame=Box(body,"Base",0);frame.BorderBrush=B("Edge");Content=cfg.Winter?(object)WinterFrame(frame):frame;
    var top=Line(44); Put(body,top);
    var crest=new System.Windows.Shapes.Path{
     Data=Geometry.Parse("M0,4 L10,7 15,0 20,7 30,4 25,12 21,12 27,8 20,10 15,24 10,10 3,8 9,12 5,12 Z M12,9 15,17 18,9 15,4 Z"),Fill=B("Gold"),Width=32,Height=25,Margin=new Thickness(3,0,6,0)};
@@ -67,6 +70,7 @@ partial class PanelWindow:Window {
    Put(top,pin,Dock.Right);Buttons();
    var brand=Label("Derden's dashboard",14,"Gold",true);brand.FontFamily=new FontFamily("Georgia");Put(top,new Viewbox{Child=brand,StretchDirection=StretchDirection.DownOnly,HorizontalAlignment=HorizontalAlignment.Left});
    var time=Line(cfg.Compact?32:53);Put(body,time);
+   if(cfg.Winter)time.Background=B("WinterTime");
    clock=Digits(cfg.Compact?19:24,"Text");Put(time,clock,Dock.Right);
    var server=new StackPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(4,0,4,0)};
    if(!cfg.Compact)server.Children.Add(Label(T("ВРЕМЯ РАСПИСАНИЯ","SCHEDULE TIME"),11,"Soft",true));
@@ -88,6 +92,7 @@ partial class PanelWindow:Window {
     var b=Btn(title,()=>{filter=index;Layout();});b.Padding=new Thickness(12,4,12,4);
     tabs.Add(b);Put(bar,b,Dock.Left);
    }
+   if(cfg.Winter)bar.Background=B("Card");
    count=Label("",12,"Soft");count.HorizontalAlignment=HorizontalAlignment.Right;Put(bar,count);
    fold=Btn(cfg.Compact?"\uE70D":"\uE70E",ToggleCompact,cfg.Compact?T("Развернуть","Expand"):T("Три ближайших эвента","Next three events"));
    fold.FontFamily=new FontFamily("Segoe MDL2 Assets");fold.Height=27;fold.Foreground=B("Gold");
@@ -113,7 +118,7 @@ partial class PanelWindow:Window {
    ApplySize();
    if(!cfg.Compact){
      var scale=PresentationSource.FromVisual(this).CompositionTarget.TransformFromDevice;
-     var area=Forms.Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(this).Handle).WorkingArea;
+     var area=System.Windows.Forms.Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(this).Handle).WorkingArea;
      Top=Math.Max(area.Top*scale.M22,Math.Min(Top,area.Bottom*scale.M22-Height));
    }
    Layout();Save();
@@ -198,6 +203,7 @@ partial class PanelWindow:Window {
  string Zone(int seconds){return "UTC"+(seconds>=0?"+":"-")+TimeSpan.FromSeconds(Math.Abs(seconds)).ToString(@"hh\:mm");}
  void Tick(object sender,EventArgs args){
    long n=Now;if(n==previous)return;
+   if(cfg.Winter)RotatePortrait(n);
    CharacterTick(n);
    if(filter==0&&!order.SequenceEqual(Sorted(n)))BuildRows();
    Display(n);

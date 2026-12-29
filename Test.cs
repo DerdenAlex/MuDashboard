@@ -135,6 +135,30 @@ partial class PanelWindow {
    fold.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));await Task.Delay(250);
    if(cfg.Compact||ActualHeight!=full)throw new Exception("expand "+ActualHeight);
    Capture("window");
+   cfg.Winter=true;Layout();await Task.Delay(300);Capture("winter");
+   int initialPortrait=currentPortrait;
+   long initialDeadline=nextPortrait;
+   ToggleCompact();await Task.Delay(300);Capture("winter-small");
+   if(currentPortrait!=initialPortrait||nextPortrait!=initialDeadline||portraits.Count!=7)
+     throw new Exception("winter layout");
+   ToggleCompact();
+   var seen=new System.Collections.Generic.HashSet<int>();
+   for(int step=0;step<70;step++){
+     if(step%7==0)seen.Clear();
+     if(!seen.Add(currentPortrait))throw new Exception("duplicate portrait");
+     if(step<7){
+       await Task.Delay(100);
+       Capture("winter-"+currentPortrait);
+     }
+     long due=nextPortrait;
+     int oldPortrait=currentPortrait;
+     RotatePortrait(due-1);
+     if(currentPortrait!=oldPortrait)throw new Exception("early rotation");
+     RotatePortrait(due);
+     if(currentPortrait==oldPortrait||nextPortrait-due<300||nextPortrait-due>420)
+       throw new Exception("winter rotation");
+   }
+   cfg.Winter=false;Layout();
    File.WriteAllText("qa/result.txt","PASS 3 gates, battles, rollover, offline, hunts, weekdays, compact sound filter, single window, "+cfg.Items.Count+" events, "+clock.Text+" / "+headline.Text+" "+remaining.Text);
   }catch(Exception e){File.WriteAllText("qa/result.txt",e.ToString());}
   Close();

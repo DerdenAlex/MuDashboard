@@ -147,7 +147,8 @@ partial class PanelWindow {
    p.Children.Add(Label("Derden's dashboard    /    "+typeof(PanelWindow).Assembly.GetName().Version.ToString(3),16,"Gold",true));
    var language=new ComboBox{ItemsSource=new[]{"Русский","English"},SelectedIndex=cfg.English?1:0};
    Field(p,"Язык / Language",language);
-   Field(p,T("Оформление","Theme"),new ComboBox{ItemsSource=new[]{"Season 21 Dark"},SelectedIndex=0,IsEnabled=false});
+   var theme=new ComboBox{ItemsSource=new[]{"Season 21 Dark",T("Новогодняя ночь","New Year")},SelectedIndex=cfg.Winter?1:0};
+   Field(p,T("Оформление","Theme"),theme);
    var update=Label("",12,"Soft");update.TextWrapping=TextWrapping.Wrap;
    p.Children.Add(Primary(T("Проверить обновления","Check for updates"),async ()=>await Check(update)));
    p.Children.Add(update);
@@ -157,7 +158,7 @@ partial class PanelWindow {
    var credit=Label(T("Автор  ·  Derden","Created by  ·  Derden"),14,"Gold",true);
    credit.HorizontalAlignment=HorizontalAlignment.Center;
    author.Children.Add(credit);author.Children.Add(AuthorLinks());p.Children.Add(Box(author,"Card",5));
-   p.Children.Add(Primary("OK",()=>{cfg.English=language.SelectedIndex==1;cfg.Offset=(zone.SelectedIndex-48)*900;previous=0;Layout();Save();d.Close();}));
+   p.Children.Add(Primary("OK",()=>{cfg.Winter=theme.SelectedIndex==1;cfg.English=language.SelectedIndex==1;cfg.Offset=(zone.SelectedIndex-48)*900;previous=0;Layout();Save();d.Close();}));
    d.ShowDialog();
  }
  async Task Check(TextBlock output){

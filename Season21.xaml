@@ -16,6 +16,28 @@
  <LinearGradientBrush x:Key="Hero" StartPoint="0,0" EndPoint="1,1">
   <GradientStop Color="#122437" Offset="0"/><GradientStop Color="#143A53" Offset="0.68"/><GradientStop Color="#182639" Offset="1"/>
  </LinearGradientBrush>
+ <LinearGradientBrush x:Key="WinterActiveCard" StartPoint="0,0" EndPoint="1,0">
+  <GradientStop Color="#DD05352A" Offset=".31"/>
+  <GradientStop Color="#5205352A" Offset=".52"/>
+  <GradientStop Color="#DD05352A" Offset=".72"/>
+ </LinearGradientBrush>
+ <SolidColorBrush x:Key="WinterBase" Color="#190F20"/>
+ <LinearGradientBrush x:Key="WinterCard" StartPoint="0,0" EndPoint="1,0">
+  <GradientStop Color="#CF15081C" Offset=".29"/>
+  <GradientStop Color="#4615081C" Offset=".53"/>
+  <GradientStop Color="#BD15081C" Offset=".8"/>
+ </LinearGradientBrush>
+ <LinearGradientBrush x:Key="WinterTime" StartPoint="0,0" EndPoint="1,0">
+  <GradientStop Color="#AC110D20" Offset=".24"/>
+  <GradientStop Color="#00110D20" Offset=".43"/>
+  <GradientStop Color="#00110D20" Offset=".59"/>
+  <GradientStop Color="#AC110D20" Offset=".76"/>
+ </LinearGradientBrush>
+ <SolidColorBrush x:Key="WinterEdge" Color="#674052"/>
+ <LinearGradientBrush x:Key="WinterHero" StartPoint="0,0" EndPoint="1,1">
+  <GradientStop Color="#9A351024" Offset="0"/>
+  <GradientStop Color="#94511B30" Offset="1"/>
+ </LinearGradientBrush>
  <Style TargetType="ScrollBar">
   <Setter Property="Width" Value="8"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">

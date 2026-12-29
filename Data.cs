@@ -104,7 +104,7 @@ public class Entry {
  }
 }
 public class Settings {
- public bool TrackWindows;
+ public bool Winter,TrackWindows;
  public string RankingFile="";
  public Dictionary<string,int> ManualLevels=new Dictionary<string,int>();
  public List<string> Characters=new List<string>(new string[7]);
