@@ -45,7 +45,7 @@ partial class PanelWindow {
    }
    if(!Entry.LevelHint("Illusion Temple").StartsWith("IT1   401–600")||Entry.LevelHint("Power Chicken")!=null)
      throw new Exception("level hint ranges");
-   if(cfg.Items.Count!=18)throw new Exception("calendar");
+   if(cfg.Items.Count!=22)throw new Exception("calendar");
    var chicken=cfg.Items.Single(x=>x.Name=="Power Chicken");
    long day=3*86400-10800;
    foreach(int hour in new[]{11,14,18,19,21}){
@@ -99,6 +99,22 @@ partial class PanelWindow {
    cfg.Items.Clear();filter=0;
    CalendarSetup();
    long sunday=3*86400-10800;
+   Action<string,int,int[]> checkWeek=(name,minutes,starts)=>{
+     var entry=cfg.Items.Single(x=>x.Name==name);
+     long cursor=sunday;
+     foreach(int minute in starts){
+       long start=sunday+60L*minute,end=start+60L*minutes;
+       if(entry.Next(cursor,10800)!=start||entry.ActiveEnd(end-1,10800)!=end||entry.ActiveEnd(end,10800)!=0)
+         throw new Exception("schedule "+name);
+       cursor=start+1;
+     }
+     if(entry.Next(cursor,10800)!=sunday+604800+60L*starts[0])throw new Exception("rollover "+name);
+   };
+   checkWeek("Golden Goblin",60,new[]{1140});
+   checkWeek("Golden Treasure Goblin",60,new[]{1140});
+   checkWeek("Jelly Invasion",5,new[]{1230,4110,6990});
+   checkWeek("EXP Bonus",90,new[]{1020,2580,5400});
+   checkWeek("Treasure Goblin",30,Enumerable.Range(0,7).SelectMany(d=>new[]{480,1020,1200}.Select(m=>1440*d+m)).ToArray());
    var hunt=cfg.Items.First(x=>x.Name==Entry.Bag);
    if(hunt.ActiveEnd(sunday+8*3600+1799,10800)!=sunday+8*3600+1800||hunt.ActiveEnd(sunday+8*3600+1800,10800)!=0)throw new Exception("hunt end");
    foreach(var ev in cfg.Items.Where(x=>x.Mode=="egg")){

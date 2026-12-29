@@ -27,6 +27,31 @@ partial class PanelWindow {
  Button Primary(string text,Action action){
    var b=Btn(Label(text,14,"Ice",true),action);b.Background=B("Edge");b.Margin=new Thickness(0,12,0,0);b.Height=36;return b;
  }
+ string EventHint(Entry item){
+   string fallback=item.Name+" · "+T("Настроить","Edit");
+   if(!item.IsServer())return fallback;
+   if(item.Mode=="egg")return item.Name+"\n"+HuntInfo(item);
+   switch(item.Name){
+     case "Golden Treasure Goblin":
+       return T("Вс 19:00–20:00","Sun 19:00–20:00")+" · Dungeon\n500 GP · Goblin Treasure Box ×4";
+     case "Treasure Goblin":
+       return T("Ежедневно","Daily")+" · 08:00 / 20:00 · 30 "+T("мин","min")+
+         "\nGreen · Lorencia, Noria, Elbeland · 10 GP\nBlue · Devias, Lost Tower, Dungeon · 15 GP"+
+         "\nRed · Kanturu Remain, Swamp of Calmness, Karutan · 20 GP"+
+         "\nYellow · Dormant Vulcan, Karutan 2, Raklion · 25 GP"+
+         "\n17:00–17:30 · Land of Trials\n/tg · "+T("Показать гоблинов на картах","Show goblins on maps");
+     case "Jelly Invasion":
+       return T("Вт, чт, вс","Tue, Thu, Sun")+" · 20:30–20:35\nKalima 1–7 · Lost Map / Kalima Ticket"+
+         "\nCaptain Jelly · 100% · 2 Ancient + 20 GP\nMint / Plum / Coral · 25% "+T("каждая","each");
+     case "EXP Bonus":
+       return T("Пн 19:00 · Ср 18:00 · Вс 17:00 · 90 мин","Mon 19:00 · Wed 18:00 · Sun 17:00 · 90 min")+
+         "\n"+T("Ресеты     Пн и Ср / Вс","Resets     Mon & Wed / Sun")+
+         "\n0–10       +50% / +100%\n11–24     +40% / +75%\n25–49     +30% / +50%"+
+         "\n50–99     +25% / +40%\n100–149  +20% / +30%\n150–249  +15% / +25%"+
+         "\n250+       +10% / +20%\nMaster EXP (3, 5) · +25% / +50%";
+     default:return Entry.LevelHint(item.Name)??fallback;
+   }
+ }
  string HuntInfo(Entry item){
    if(item.Name==Entry.Rabbit)return "WereRabbit Egg\n"+T("Вт, чт, вс","Tue, Thu, Sun")+"   21:30–22:00\nDeep Dungeon, Kubera Mine · ×7";
    string maps=item.Name==Entry.Bag?"Lorencia, Devias, Lost Tower, Aida":"Raklion, Ferea, Nixies Lake, Old Kethotum";

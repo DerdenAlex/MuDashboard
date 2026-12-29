@@ -23,6 +23,7 @@ public class Entry {
  public bool IsServer(){return Mode=="web"||Mode=="egg";}
  public static Dictionary<string,int[][]> Calendar=new Dictionary<string,int[][]>();
  public bool Trials(long start,long offset){
+   if(Mode=="web"&&Name=="Treasure Goblin")return start>0&&(start+offset)%86400==17*3600;
    return Mode=="egg"&&Name!=Rabbit&&start>0&&(start+offset)%86400==64800;
  }
  public string Name, Mode="web", Tone="", Last="";
@@ -49,6 +50,10 @@ public class Entry {
      case "Illusion Temple":return 16;
      case "White Wizard":return 30;
      case "Power Chicken":return 15;
+     case "Golden Treasure Goblin":return 60;
+     case "Treasure Goblin":return 30;
+     case "Jelly Invasion":return 5;
+     case "EXP Bonus":return 90;
      case "Greedy Miner":case "Medusa":case "Golden Goblin":return 60;
      case "Crywolf":return 32;
      default:return 0;
