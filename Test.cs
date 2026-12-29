@@ -19,6 +19,12 @@ partial class PanelWindow {
  async Task TestRun(){
   try{
    cfg=new Settings();ApplySize();Layout();
+   foreach(var pair in new[]{new{L=349,I=3600},new{L=350,I=1800},new{L=389,I=1800},new{L=390,I=300},new{L=394,I=300},new{L=395,I=60},new{L=400,I=60}})
+     if(CheckInterval(pair.L)!=pair.I)throw new Exception("interval");
+   if(Milestone(389)!=0||Milestone(390)!=390||Milestone(395)!=395||Milestone(400)!=400)throw new Exception("milestone");
+   filter=1;Layout();
+   if(cfg.Characters.Count!=7||rows.Children.Count!=9)throw new Exception("character fields");
+   filter=0;Layout();
    var links=AuthorLinks();
    links.Measure(new Size(280,140));links.Arrange(new Rect(0,0,280,140));links.UpdateLayout();
    var preview=new RenderTargetBitmap(280,140,96,96,PixelFormats.Pbgra32);

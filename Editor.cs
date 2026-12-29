@@ -144,7 +144,7 @@ partial class PanelWindow {
  }
  void Preferences(){
    var p=new StackPanel();var d=Dialog(T("Настройки","Settings"),p);
-   p.Children.Add(Label("Derden's dashboard    /    0.1.7",16,"Gold",true));
+   p.Children.Add(Label("Derden's dashboard    /    0.1.8",16,"Gold",true));
    var language=new ComboBox{ItemsSource=new[]{"Русский","English"},SelectedIndex=cfg.English?1:0};
    Field(p,"Язык / Language",language);
    Field(p,T("Оформление","Theme"),new ComboBox{ItemsSource=new[]{"Season 21 Dark"},SelectedIndex=0,IsEnabled=false});
@@ -167,7 +167,7 @@ partial class PanelWindow {
      c.Headers["User-Agent"]="MuDashboard/0.1";
      var result=json.Deserialize<Dictionary<string,object>>(await c.DownloadStringTaskAsync("https://api.github.com/repos/"+slug+"/releases/latest"));
      var version=Version.Parse(result["tag_name"].ToString().TrimStart('v'));
-     if(version>new Version(0,1,7))OpenPage("https://github.com/"+slug+"/releases/latest");
+     if(version>new Version(0,1,8))OpenPage("https://github.com/"+slug+"/releases/latest");
      else output.Text=T("Установлена последняя версия","Up to date");
     }
    }catch{output.Text=T("Нет доступа к релизам","Releases unavailable");}

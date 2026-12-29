@@ -89,6 +89,9 @@ public class Entry {
  }
 }
 public class Settings {
+ public Dictionary<string,int> ManualLevels=new Dictionary<string,int>();
+ public List<string> Characters=new List<string>(new string[7]);
+ public string CharacterFeed="";
  public bool Pin,English,Silent,Compact;
  public double X=-9999,Y=-9999,W=384,H=650;
  public long Offset=10800;

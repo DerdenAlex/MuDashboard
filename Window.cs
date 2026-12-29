@@ -12,7 +12,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Forms=System.Windows.Forms;
 using System.Reflection;
-[assembly:AssemblyVersion("0.1.7.0")]
+[assembly:AssemblyVersion("0.1.8.0")]
 partial class PanelWindow:Window {
  readonly bool test;
  Forms.NotifyIcon tray;
@@ -82,9 +82,9 @@ partial class PanelWindow:Window {
    phase=Label("",11,"Ice",true);info.Children.Add(phase);
    headline=Label("—",18,"Text",true);headline.Margin=new Thickness(0,5,0,0);info.Children.Add(headline);Put(hero,info);
    var bar=Line(33);Put(body,bar);tabs=new List<Button>();
-   foreach(string title in new[]{T("Все","All"),T("Расписание","Schedule"),T("Мои","Mine")}){
+   foreach(string title in new[]{T("Эвенты","Events"),T("Персонажи","Characters")}){
     int index=tabs.Count;
-    var b=Btn(title,()=>{filter=index;BuildRows();scroll.ScrollToTop();});b.Padding=new Thickness(12,4,12,4);
+    var b=Btn(title,()=>{filter=index;Layout();});b.Padding=new Thickness(12,4,12,4);
     tabs.Add(b);Put(bar,b,Dock.Left);
    }
    count=Label("",12,"Soft");count.HorizontalAlignment=HorizontalAlignment.Right;Put(bar,count);
@@ -94,9 +94,10 @@ partial class PanelWindow:Window {
    var add=Btn(Label("＋   "+T("Добавить эвент","Add event"),14,"Gold",true),()=>Edit(null));
    add.Height=38;var footer=Box(add,"Card",0);footer.Margin=new Thickness(0,10,0,0);Put(body,footer,Dock.Bottom);
    if(cfg.Compact)card.Visibility=bar.Visibility=footer.Visibility=Visibility.Collapsed;
+   if(filter==1){card.Visibility=footer.Visibility=Visibility.Collapsed;fold.Visibility=Visibility.Collapsed;bar.Visibility=Visibility.Visible;}
    rows=new StackPanel();
    scroll=new ScrollViewer{Content=rows,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Margin=new Thickness(0,8,0,0)};
-   Put(body,scroll);BuildRows();UpdateStatus();
+   Put(body,scroll);if(filter==1)CharacterRows();else BuildRows();UpdateStatus();
  }
  void ApplySize(){
    WindowChrome.GetWindowChrome(this).CaptionHeight=cfg.Compact?77:196;
@@ -128,6 +129,7 @@ partial class PanelWindow:Window {
    return sorted;
  }
  void BuildRows(){
+   if(filter==1&&rows!=null){CharacterRows();return;}
    rows.Children.Clear();timers.Clear();order=Sorted(Now).ToList();
    for(int i=0;i<tabs.Count;i++){
      tabs[i].Background=B(i==filter?"Edge":"Base");tabs[i].Foreground=B(i==filter?"Ice":"Soft");
@@ -167,6 +169,7 @@ partial class PanelWindow:Window {
  }
  void Display(long now){
   clock.Text=Duration((now+cfg.Offset)%86400);
+  if(filter==1)return;
   headline.Text="—";remaining.Text="";bool first=true;
   phase.Text="◆  "+T("БЛИЖАЙШИЙ ЭВЕНТ","UP NEXT");phase.Foreground=B("Ice");card.Background=B("Hero");
   foreach(var item in order){
@@ -193,7 +196,8 @@ partial class PanelWindow:Window {
  string Zone(int seconds){return "UTC"+(seconds>=0?"+":"-")+TimeSpan.FromSeconds(Math.Abs(seconds)).ToString(@"hh\:mm");}
  void Tick(object sender,EventArgs args){
    long n=Now;if(n==previous)return;
-   if(!order.SequenceEqual(Sorted(n)))BuildRows();
+   CharacterTick(n);
+   if(filter==0&&!order.SequenceEqual(Sorted(n)))BuildRows();
    Display(n);
    if(previous>0&&n-previous<=8){
      foreach(var x in cfg.Items.ToArray()){
